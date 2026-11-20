@@ -3,4 +3,7 @@
 -- Удалите отменённые заказы (cancelled), созданные раньше 2026-03-01, вместе с
 -- их билетами и проживаниями.
 --
--- Ваш SQL код здесь
+
+DELETE FROM orders AS o
+WHERE o.status = 'cancelled'
+  AND o.created_at < TIMESTAMP '2026-03-01 00:00:00';
