@@ -17,4 +17,19 @@
 -- Сортировка: departure_at, flight_no
 -- Баллы: 5
 --
--- Ваш SQL код здесь
+
+SELECT
+    f.flight_no,
+    d.departure_at,
+    origin.iata AS from_iata,
+    destination.iata AS to_iata,
+    d.base_price
+FROM flight_departures AS d
+JOIN flights AS f ON f.id = d.flight_id
+JOIN airports AS origin ON origin.id = d.from_airport_id
+JOIN airports AS destination ON destination.id = d.to_airport_id
+WHERE origin.iata IN ('SVO', 'DME', 'VKO')
+  AND d.departure_at >= TIMESTAMP '2026-10-01 00:00:00'
+  AND d.departure_at < TIMESTAMP '2026-11-01 00:00:00'
+  AND d.base_price BETWEEN 5000 AND 15000
+ORDER BY d.departure_at, f.flight_no;

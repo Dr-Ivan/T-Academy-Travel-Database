@@ -13,4 +13,33 @@
 -- Сортировка: category, city_name
 -- Баллы: 10
 --
--- Ваш SQL код здесь
+
+WITH user_orders AS (
+    SELECT o.id
+    FROM orders AS o
+    JOIN users AS u ON u.id = o.user_id
+    WHERE u.email = 'anna.volkova@tmail.test'
+),
+arrival_cities AS (
+    SELECT DISTINCT a.city_id
+    FROM user_orders AS o
+    JOIN tickets AS t ON t.order_id = o.id
+    JOIN flight_departures AS d ON d.id = t.departure_id
+    JOIN airports AS a ON a.id = d.to_airport_id
+),
+stay_cities AS (
+    SELECT DISTINCT h.city_id
+    FROM user_orders AS o
+    JOIN hotel_stays AS s ON s.order_id = o.id
+    JOIN hotels AS h ON h.id = s.hotel_id
+)
+SELECT
+    c.name AS city_name,
+    CASE
+        WHEN s.city_id IS NULL THEN 'flew_only'
+        ELSE 'flew_and_stayed'
+    END AS category
+FROM arrival_cities AS a
+JOIN cities AS c ON c.id = a.city_id
+LEFT JOIN stay_cities AS s ON s.city_id = a.city_id
+ORDER BY category, city_name;

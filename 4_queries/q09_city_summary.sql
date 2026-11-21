@@ -14,4 +14,22 @@
 -- 0 (NULL тоже допустим).
 -- Баллы: 10
 --
--- Ваш SQL код здесь
+
+SELECT
+    c.name AS city_name,
+    SUM(events.departures) AS departures_count,
+    SUM(events.stays) AS stays_count
+FROM (
+    SELECT a.city_id, 1 AS departures, 0 AS stays
+    FROM flight_departures AS d
+    JOIN airports AS a ON a.id = d.from_airport_id
+
+    UNION ALL
+
+    SELECT h.city_id, 0 AS departures, 1 AS stays
+    FROM hotel_stays AS s
+    JOIN hotels AS h ON h.id = s.hotel_id
+) AS events
+JOIN cities AS c ON c.id = events.city_id
+GROUP BY c.id, c.name
+ORDER BY city_name;

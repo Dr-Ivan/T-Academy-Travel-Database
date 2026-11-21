@@ -11,4 +11,23 @@
 -- Сортировка: flight_no, departure_at, passenger_passport, ticket_price
 -- Баллы: 10
 --
--- Ваш SQL код здесь
+
+SELECT
+    f.flight_no,
+    d.departure_at,
+    p.passport AS passenger_passport,
+    priced.ticket_price,
+    ROUND(priced.departure_avg, 2) AS flight_avg_price
+FROM (
+    SELECT
+        t.departure_id,
+        t.passenger_id,
+        t.ticket_price,
+        AVG(t.ticket_price) OVER (PARTITION BY t.departure_id) AS departure_avg
+    FROM tickets AS t
+) AS priced
+JOIN flight_departures AS d ON d.id = priced.departure_id
+JOIN flights AS f ON f.id = d.flight_id
+JOIN passengers AS p ON p.id = priced.passenger_id
+WHERE priced.ticket_price > priced.departure_avg
+ORDER BY f.flight_no, d.departure_at, passenger_passport, priced.ticket_price;
