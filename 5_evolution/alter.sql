@@ -35,4 +35,52 @@
 --   TP-10159 -> AUTUMN5
 --   TP-10162 -> AUTUMN5
 --
--- Ваш SQL код здесь
+
+CREATE TABLE promo_codes (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    code TEXT NOT NULL,
+    discount_percent SMALLINT NOT NULL,
+    valid_from DATE NOT NULL,
+    valid_until DATE NOT NULL,
+
+    CONSTRAINT uq_promo_codes_code UNIQUE (code),
+    CONSTRAINT chk_promo_codes_discount CHECK (discount_percent BETWEEN 1 AND 50),
+    CONSTRAINT chk_promo_codes_dates CHECK (valid_from <= valid_until)
+);
+
+ALTER TABLE orders
+    ADD COLUMN promo_code_id INTEGER,
+    -- В заказах хранится история применения промокода.
+    ADD CONSTRAINT fk_orders_promo_code
+        FOREIGN KEY (promo_code_id)
+        REFERENCES promo_codes (id)
+        ON DELETE RESTRICT;
+
+INSERT INTO promo_codes (code, discount_percent, valid_from, valid_until)
+VALUES
+    ('NEWYEAR10',     10, DATE '2026-01-01', DATE '2026-01-10'),
+    ('MAYDAY15',      15, DATE '2026-04-25', DATE '2026-05-02'),
+    ('SUMMER20',      20, DATE '2026-06-01', DATE '2026-08-31'),
+    ('AUTUMN5',        5, DATE '2026-10-01', DATE '2026-10-31'),
+    ('BLACKFRIDAY50', 50, DATE '2026-11-27', DATE '2026-11-30');
+
+UPDATE orders AS o
+SET promo_code_id = pc.id
+FROM (VALUES
+    ('TP-10001', 'NEWYEAR10'),
+    ('TP-10010', 'NEWYEAR10'),
+    ('TP-10013', 'NEWYEAR10'),
+    ('TP-10016', 'NEWYEAR10'),
+    ('TP-10053', 'MAYDAY15'),
+    ('TP-10054', 'MAYDAY15'),
+    ('TP-10057', 'MAYDAY15'),
+    ('TP-10060', 'MAYDAY15'),
+    ('TP-10061', 'MAYDAY15'),
+    ('TP-10097', 'SUMMER20'),
+    ('TP-10113', 'SUMMER20'),
+    ('TP-10125', 'SUMMER20'),
+    ('TP-10159', 'AUTUMN5'),
+    ('TP-10162', 'AUTUMN5')
+) AS assignment(order_number, code)
+JOIN promo_codes AS pc ON pc.code = assignment.code
+WHERE o.order_number = assignment.order_number;
