@@ -13,4 +13,14 @@
 -- Колонки с нулём: total_discount. Если значения нет, выведите 0 (NULL тоже
 -- допустим).
 --
--- Ваш SQL код здесь
+
+SELECT
+    pc.code AS promo_code,
+    pc.discount_percent,
+    COUNT(o.id) AS uses_count,
+    ROUND(COALESCE(SUM(p.amount * pc.discount_percent / 100.0), 0), 2) AS total_discount
+FROM promo_codes AS pc
+LEFT JOIN orders AS o ON o.promo_code_id = pc.id
+LEFT JOIN payments AS p ON p.order_id = o.id AND o.status = 'paid'
+GROUP BY pc.id, pc.code, pc.discount_percent
+ORDER BY promo_code;

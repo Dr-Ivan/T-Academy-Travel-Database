@@ -11,4 +11,13 @@
 -- valid_until
 -- Сортировка: order_number
 --
--- Ваш SQL код здесь
+
+SELECT
+    o.order_number,
+    pc.code AS promo_code,
+    o.created_at,
+    pc.valid_until
+FROM orders AS o
+JOIN promo_codes AS pc ON pc.id = o.promo_code_id
+WHERE CAST(o.created_at AS DATE) > pc.valid_until
+ORDER BY o.order_number;
