@@ -50,20 +50,17 @@ INSERT INTO airlines (name)
 SELECT DISTINCT airline_name
 FROM raw_flights;
 
-INSERT INTO flights (airline_id, flight_no)
-SELECT DISTINCT a.id, r.flight_no
+INSERT INTO flights (airline_id, flight_no, from_airport_id, to_airport_id)
+SELECT DISTINCT a.id, r.flight_no, origin.id, destination.id
 FROM raw_flights AS r
-JOIN airlines AS a ON a.name = r.airline_name;
-
-INSERT INTO flight_departures (
-    flight_id, from_airport_id, to_airport_id, departure_at, arrival_at, base_price
-)
-SELECT DISTINCT
-    f.id, origin.id, destination.id, r.departure_at, r.arrival_at, r.base_price
-FROM raw_flights AS r
-JOIN flights AS f ON f.flight_no = r.flight_no
+JOIN airlines AS a ON a.name = r.airline_name
 JOIN airports AS origin ON origin.iata = r.from_iata
 JOIN airports AS destination ON destination.iata = r.to_iata;
+
+INSERT INTO flight_departures (flight_id, departure_at, arrival_at, base_price)
+SELECT DISTINCT f.id, r.departure_at, r.arrival_at, r.base_price
+FROM raw_flights AS r
+JOIN flights AS f ON f.flight_no = r.flight_no;
 
 INSERT INTO hotels (city_id, name, stars, price_per_night)
 SELECT DISTINCT city.id, r.hotel_name, r.stars, r.price_per_night

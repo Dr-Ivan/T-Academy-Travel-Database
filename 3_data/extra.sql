@@ -7,20 +7,18 @@
 INSERT INTO airlines (name)
 VALUES ('Ладожские линии'), ('Окские авиалинии');
 
-INSERT INTO flights (airline_id, flight_no)
+INSERT INTO flights (airline_id, flight_no, from_airport_id, to_airport_id)
 VALUES (
     (SELECT id FROM airlines WHERE name = 'Ладожские линии'),
-    'LD901'
+    'LD901',
+    (SELECT id FROM airports WHERE iata = 'SVO'),
+    (SELECT id FROM airports WHERE iata = 'LED')
 );
 
 -- q03. Два вылета на границах периода и цены, один в сентябре, один дороже лимита.
-INSERT INTO flight_departures (
-    flight_id, from_airport_id, to_airport_id, departure_at, arrival_at, base_price
-)
+INSERT INTO flight_departures (flight_id, departure_at, arrival_at, base_price)
 SELECT
     (SELECT id FROM flights WHERE flight_no = 'LD901'),
-    (SELECT id FROM airports WHERE iata = 'SVO'),
-    (SELECT id FROM airports WHERE iata = 'LED'),
     v.departure_at,
     v.departure_at + INTERVAL '90 minutes',
     v.base_price
