@@ -25,7 +25,8 @@ arrival_cities AS (
     FROM user_orders AS o
     JOIN tickets AS t ON t.order_id = o.id
     JOIN flight_departures AS d ON d.id = t.departure_id
-    JOIN airports AS a ON a.id = d.to_airport_id
+    JOIN flights AS f ON f.id = d.flight_id
+    JOIN airports AS a ON a.id = f.to_airport_id
 ),
 stay_cities AS (
     SELECT DISTINCT h.city_id

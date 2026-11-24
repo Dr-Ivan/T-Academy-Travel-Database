@@ -26,8 +26,8 @@ SELECT
     d.base_price
 FROM flight_departures AS d
 JOIN flights AS f ON f.id = d.flight_id
-JOIN airports AS origin ON origin.id = d.from_airport_id
-JOIN airports AS destination ON destination.id = d.to_airport_id
+JOIN airports AS origin ON origin.id = f.from_airport_id
+JOIN airports AS destination ON destination.id = f.to_airport_id
 WHERE origin.iata IN ('SVO', 'DME', 'VKO')
   AND d.departure_at >= TIMESTAMP '2026-10-01 00:00:00'
   AND d.departure_at < TIMESTAMP '2026-11-01 00:00:00'

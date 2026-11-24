@@ -22,7 +22,8 @@ SELECT
 FROM (
     SELECT a.city_id, 1 AS departures, 0 AS stays
     FROM flight_departures AS d
-    JOIN airports AS a ON a.id = d.from_airport_id
+    JOIN flights AS f ON f.id = d.flight_id
+    JOIN airports AS a ON a.id = f.from_airport_id
 
     UNION ALL
 

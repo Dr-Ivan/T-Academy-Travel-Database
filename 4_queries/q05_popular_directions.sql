@@ -24,9 +24,10 @@ SELECT
 FROM tickets AS t
 JOIN orders AS o ON o.id = t.order_id
 JOIN flight_departures AS d ON d.id = t.departure_id
-JOIN airports AS origin ON origin.id = d.from_airport_id
+JOIN flights AS f ON f.id = d.flight_id
+JOIN airports AS origin ON origin.id = f.from_airport_id
 JOIN cities AS origin_city ON origin_city.id = origin.city_id
-JOIN airports AS destination ON destination.id = d.to_airport_id
+JOIN airports AS destination ON destination.id = f.to_airport_id
 JOIN cities AS destination_city ON destination_city.id = destination.city_id
 WHERE o.status = 'paid'
   AND d.departure_at >= TIMESTAMP '2026-10-01 00:00:00'

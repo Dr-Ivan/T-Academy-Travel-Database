@@ -26,9 +26,9 @@ FROM passengers AS p
 JOIN tickets AS t ON t.passenger_id = p.id
 JOIN flight_departures AS d ON d.id = t.departure_id
 JOIN flights AS f ON f.id = d.flight_id
-JOIN airports AS origin ON origin.id = d.from_airport_id
+JOIN airports AS origin ON origin.id = f.from_airport_id
 JOIN cities AS origin_city ON origin_city.id = origin.city_id
-JOIN airports AS destination ON destination.id = d.to_airport_id
+JOIN airports AS destination ON destination.id = f.to_airport_id
 JOIN cities AS destination_city ON destination_city.id = destination.city_id
 WHERE p.passport = '4510 123456'
 ORDER BY d.departure_at;
