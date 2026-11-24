@@ -42,14 +42,14 @@ entity "flights" as flights {
     --
     * airline_id : INTEGER <<FK>>
     * flight_no : TEXT <<UK>>
+    * from_airport_id : INTEGER <<FK>>
+    * to_airport_id : INTEGER <<FK>>
 }
 
 entity "flight_departures" as flight_departures {
     * id : INTEGER <<PK>>
     --
     * flight_id : INTEGER <<FK>>
-    * from_airport_id : INTEGER <<FK>>
-    * to_airport_id : INTEGER <<FK>>
     * departure_at : TIMESTAMP
     * arrival_at : TIMESTAMP
     * {field} base_price : NUMERIC(12, 2)
@@ -150,8 +150,8 @@ cities ||--o{ hotels : city_id
 airlines ||--o{ flights : airline_id
 flights ||--o{ flight_departures : flight_id
 
-airports ||--o{ flight_departures : from_airport_id
-airports ||--o{ flight_departures : to_airport_id
+airports ||--o{ flights : from_airport_id
+airports ||--o{ flights : to_airport_id
 
 users ||--o{ user_phones : user_id
 users ||--o{ orders : user_id
