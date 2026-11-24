@@ -58,6 +58,8 @@ CREATE TABLE flights (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     airline_id INTEGER NOT NULL,
     flight_no TEXT NOT NULL,
+    from_airport_id INTEGER NOT NULL,
+    to_airport_id INTEGER NOT NULL,
 
     CONSTRAINT uq_flights_flight_no UNIQUE (flight_no),
 
@@ -65,14 +67,23 @@ CREATE TABLE flights (
     CONSTRAINT fk_flights_airline
         FOREIGN KEY (airline_id)
         REFERENCES airlines (id)
+        ON DELETE RESTRICT,
+
+    -- Аэропорты сохраняются, пока используются в расписании.
+    CONSTRAINT fk_flights_from_airport
+        FOREIGN KEY (from_airport_id)
+        REFERENCES airports (id)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT fk_flights_to_airport
+        FOREIGN KEY (to_airport_id)
+        REFERENCES airports (id)
         ON DELETE RESTRICT
 );
 
 CREATE TABLE flight_departures (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     flight_id INTEGER NOT NULL,
-    from_airport_id INTEGER NOT NULL,
-    to_airport_id INTEGER NOT NULL,
     departure_at TIMESTAMP NOT NULL,
     arrival_at TIMESTAMP NOT NULL,
     base_price NUMERIC(12, 2) NOT NULL,
@@ -90,17 +101,6 @@ CREATE TABLE flight_departures (
     CONSTRAINT fk_flight_departures_flight
         FOREIGN KEY (flight_id)
         REFERENCES flights (id)
-        ON DELETE RESTRICT,
-
-    -- Аэропорты сохраняются, пока используются в расписании.
-    CONSTRAINT fk_flight_departures_from_airport
-        FOREIGN KEY (from_airport_id)
-        REFERENCES airports (id)
-        ON DELETE RESTRICT,
-
-    CONSTRAINT fk_flight_departures_to_airport
-        FOREIGN KEY (to_airport_id)
-        REFERENCES airports (id)
         ON DELETE RESTRICT
 );
 
