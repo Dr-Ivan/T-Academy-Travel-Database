@@ -1,18 +1,233 @@
 @startuml
-' Пример синтаксиса PlantUML (две сущности и связь) — замените своей диаграммой:
-'
-' entity "User" as user {
-'   * id : integer <<PK>>
-'   --
-'   * email : varchar(255) <<UK>>
-' }
-'
-' entity "Order" as ord {
-'   * id : integer <<PK>>
-'   --
-'   * user_id : integer <<FK>>
-'   created_at : timestamp
-' }
-'
-' user ||--o{ ord : "делает"
+title Т-Путешествия: ER-диаграмма
+
+top to bottom direction
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+
+' География
+
+entity "countries" as countries {
+    * id : INTEGER <<PK>>
+    --
+    * name : TEXT <<UK>>
+}
+
+entity "cities" as cities {
+    * id : INTEGER <<PK>>
+    --
+    * country_id : INTEGER <<FK>>
+    * name : TEXT
+}
+
+entity "airports" as airports {
+    * id : INTEGER <<PK>>
+    --
+    * city_id : INTEGER <<FK>>
+    * {field} iata : VARCHAR(3) <<UK>>
+    * name : TEXT
+}
+
+' Авиаперевозки
+
+entity "airlines" as airlines {
+    * id : INTEGER <<PK>>
+    --
+    * name : TEXT <<UK>>
+}
+
+entity "flights" as flights {
+    * id : INTEGER <<PK>>
+    --
+    * airline_id : INTEGER <<FK>>
+    * flight_no : TEXT <<UK>>
+    * from_airport_id : INTEGER <<FK>>
+    * to_airport_id : INTEGER <<FK>>
+}
+
+entity "flight_departures" as flight_departures {
+    * id : INTEGER <<PK>>
+    --
+    * flight_id : INTEGER <<FK>>
+    * departure_at : TIMESTAMP
+    * arrival_at : TIMESTAMP
+    * {field} base_price : NUMERIC(12, 2)
+}
+
+' Пользователи и пассажиры
+
+entity "users" as users {
+    * id : INTEGER <<PK>>
+    --
+    * email : TEXT <<UK>>
+    * full_name : TEXT
+}
+
+entity "user_phones" as user_phones {
+    * user_id : INTEGER <<PK, FK>>
+    * phone_type : TEXT <<PK>>
+    --
+    * phone_number : TEXT
+}
+
+entity "passengers" as passengers {
+    * id : INTEGER <<PK>>
+    --
+    * passport : TEXT <<UK>>
+    * full_name : TEXT
+    * birth_date : DATE
+}
+
+' Заказы, оплаты и билеты
+
+entity "orders" as orders {
+    * id : INTEGER <<PK>>
+    --
+    * user_id : INTEGER <<FK>>
+    * order_number : TEXT <<UK>>
+    * created_at : TIMESTAMP
+    * status : TEXT
+}
+
+entity "payments" as payments {
+    * id : INTEGER <<PK>>
+    --
+    * order_id : INTEGER <<FK, UK>>
+    * external_id : TEXT <<UK>>
+    * method : TEXT
+    * paid_at : TIMESTAMP
+    * {field} amount : NUMERIC(12, 2)
+}
+
+entity "tickets" as tickets {
+    * id : INTEGER <<PK>>
+    --
+    * order_id : INTEGER <<FK>>
+    * passenger_id : INTEGER <<FK>>
+    * departure_id : INTEGER <<FK>>
+    * ticket_class : TEXT
+    * {field} ticket_price : NUMERIC(12, 2)
+}
+
+' Отели, проживания и отзывы
+
+entity "hotels" as hotels {
+    * id : INTEGER <<PK>>
+    --
+    * city_id : INTEGER <<FK>>
+    * name : TEXT
+    * stars : SMALLINT
+    * {field} price_per_night : NUMERIC(12, 2)
+}
+
+entity "hotel_stays" as hotel_stays {
+    * id : INTEGER <<PK>>
+    --
+    * order_id : INTEGER <<FK>>
+    * hotel_id : INTEGER <<FK>>
+    * check_in : DATE
+    * check_out : DATE
+    * guests : INTEGER
+}
+
+entity "reviews" as reviews {
+    * id : INTEGER <<PK>>
+    --
+    * user_id : INTEGER <<FK>>
+    * hotel_id : INTEGER <<FK>>
+    * rating : SMALLINT
+    review_text : TEXT
+    * reviewed_at : TIMESTAMP
+}
+
+' Связи
+
+countries ||--o{ cities : country_id
+cities ||--o{ airports : city_id
+cities ||--o{ hotels : city_id
+
+airlines ||--o{ flights : airline_id
+flights ||--o{ flight_departures : flight_id
+
+airports ||--o{ flights : from_airport_id
+airports ||--o{ flights : to_airport_id
+
+users ||--o{ user_phones : user_id
+users ||--o{ orders : user_id
+users ||--o{ reviews : user_id
+
+orders ||--o| payments : order_id
+orders ||--o{ tickets : order_id
+orders ||--o{ hotel_stays : order_id
+
+passengers ||--o{ tickets : passenger_id
+flight_departures ||--o{ tickets : departure_id
+
+hotels ||--o{ hotel_stays : hotel_id
+hotels ||--o{ reviews : hotel_id
+
+' Составные ключи и ограничения
+
+note right of cities
+    <<UK>> (country_id, name)
+end note
+
+note right of flight_departures
+    <<UK>> (flight_id, departure_at)
+    CHECK: arrival_at > departure_at
+    CHECK: base_price > 0
+end note
+
+note right of user_phones
+    PRIMARY KEY (user_id, phone_type)
+    CHECK: phone_type IN ('main', 'extra')
+    Не более одного телефона каждого типа.
+end note
+
+note right of orders
+    status DEFAULT 'created'
+    CHECK: status IN
+    ('created', 'paid', 'cancelled')
+end note
+
+note right of payments
+    CHECK: amount > 0
+end note
+
+note right of tickets
+    CHECK: ticket_price > 0
+    CHECK: ticket_class IN
+    ('economy', 'comfort', 'business')
+end note
+
+note right of hotels
+    <<UK>> (city_id, name)
+    CHECK: stars BETWEEN 1 AND 5
+    CHECK: price_per_night > 0
+end note
+
+note right of hotel_stays
+    CHECK: check_out > check_in
+    CHECK: guests > 0
+end note
+
+note right of reviews
+    CHECK: rating BETWEEN 1 AND 5
+end note
+
+legend left
+    * - обязательное поле (NOT NULL)
+    PK - первичный ключ
+    FK - внешний ключ
+    UK - уникальный ключ
+    Поля id: GENERATED ALWAYS AS IDENTITY.
+
+    ON DELETE CASCADE:
+    users -> user_phones
+    orders -> payments, tickets, hotel_stays
+
+    Для остальных FK: ON DELETE RESTRICT.
+endlegend
+
 @enduml

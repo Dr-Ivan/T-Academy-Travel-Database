@@ -13,4 +13,22 @@
 -- Сортировка: departure_at
 -- Баллы: 10
 --
--- Ваш SQL код здесь
+
+SELECT
+    d.departure_at,
+    f.flight_no,
+    origin.iata AS from_iata,
+    origin_city.name AS from_city,
+    destination.iata AS to_iata,
+    destination_city.name AS to_city,
+    t.ticket_class
+FROM passengers AS p
+JOIN tickets AS t ON t.passenger_id = p.id
+JOIN flight_departures AS d ON d.id = t.departure_id
+JOIN flights AS f ON f.id = d.flight_id
+JOIN airports AS origin ON origin.id = f.from_airport_id
+JOIN cities AS origin_city ON origin_city.id = origin.city_id
+JOIN airports AS destination ON destination.id = f.to_airport_id
+JOIN cities AS destination_city ON destination_city.id = destination.city_id
+WHERE p.passport = '4510 123456'
+ORDER BY d.departure_at;

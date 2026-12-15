@@ -13,4 +13,16 @@
 -- Сортировка: reviewed_at, user_email
 -- Баллы: 5
 --
--- Ваш SQL код здесь
+
+SELECT
+    u.email AS user_email,
+    h.name AS hotel_name,
+    r.rating,
+    r.reviewed_at
+FROM reviews AS r
+JOIN users AS u ON u.id = r.user_id
+JOIN hotels AS h ON h.id = r.hotel_id
+WHERE r.review_text IS NULL
+  AND r.rating <= 2
+  AND u.email LIKE '%@tmail.test'
+ORDER BY r.reviewed_at, u.email;

@@ -12,4 +12,16 @@
 -- Сортировка: hotel_name
 -- Баллы: 10
 --
--- Ваш SQL код здесь
+
+SELECT
+    h.name AS hotel_name,
+    c.name AS city_name
+FROM hotels AS h
+JOIN cities AS c ON c.id = h.city_id
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM hotel_stays AS s
+    WHERE s.hotel_id = h.id
+      AND s.check_in BETWEEN DATE '2026-09-01' AND DATE '2026-09-30'
+)
+ORDER BY hotel_name;

@@ -8,4 +8,23 @@
 -- Сортировка: user_email
 -- Баллы: 10
 --
--- Ваш SQL код здесь
+
+WITH ranked_orders AS (
+    SELECT
+        o.user_id,
+        o.order_number,
+        o.created_at,
+        ROW_NUMBER() OVER (
+            PARTITION BY o.user_id
+            ORDER BY o.created_at, o.order_number
+        ) AS order_rank
+    FROM orders AS o
+)
+SELECT
+    u.email AS user_email,
+    r.order_number,
+    r.created_at
+FROM ranked_orders AS r
+JOIN users AS u ON u.id = r.user_id
+WHERE r.order_rank = 1
+ORDER BY user_email;
